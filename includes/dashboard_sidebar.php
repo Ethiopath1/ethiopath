@@ -44,6 +44,7 @@ if ($dashUser) {
             ['href' => url('admin/notifications.php'), 'label' => 'Notifications' . ($unread > 0 ? " ($unread)" : ''), 'file' => 'notifications.php'],
         ];
     }
+    $menuItems[] = ['href' => url('change-password.php'), 'label' => 'Change Password', 'file' => 'change-password.php'];
 }
 ?>
 <aside class="dash-sidebar">

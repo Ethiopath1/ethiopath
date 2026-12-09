@@ -33,10 +33,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $upd = $pdo->prepare('UPDATE users SET reset_token = ?, reset_expires_at = ? WHERE id = ?');
                 $upd->execute([$tokenHash, $expiresAt, (int) $user['id']]);
 
-                $demoResetLink = url('reset-password.php?token=' . urlencode($rawToken));
+                $isLocalHost = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
+                    && getenv('ETHIOPATH_ENV') !== 'production';
+                if ($isLocalHost) {
+                    $demoResetLink = url('reset-password.php?token=' . urlencode($rawToken));
+                }
             }
 
-            $message = 'If an active account exists for that email, a password reset link has been generated (valid for 1 hour).';
+            if (in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true) && getenv('ETHIOPATH_ENV') !== 'production') {
+                $message = 'If an active account exists for that email, a local password reset link has been generated below (valid for 1 hour).';
+            } else {
+                $message = 'Automated email delivery is not configured on this server yet. Please contact the platform administrator to reset your password.';
+            }
         } catch (Throwable $e) {
             set_flash('error', 'Unable to process password reset request.');
         }
