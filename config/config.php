@@ -10,16 +10,21 @@ if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', str_replace('\\', '/', dirname(__DIR__)));
 }
 
-define('APP_NAME', 'Ethiopath');
-define('APP_TAGLINE', 'Ethiopian Job & Opportunity Platform');
+// Optional per-server config override (ignored by Git so live DB secrets stay safe across updates)
+if (is_file(__DIR__ . '/config.local.php')) {
+    require_once __DIR__ . '/config.local.php';
+}
 
-// Database credentials (XAMPP defaults; override via environment variables if needed)
-define('DB_HOST', getenv('ETHIOPATH_DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('ETHIOPATH_DB_PORT') ?: '3306');
-define('DB_NAME', getenv('ETHIOPATH_DB_NAME') ?: 'ethiopath');
-define('DB_USER', getenv('ETHIOPATH_DB_USER') ?: 'root');
-define('DB_PASS', getenv('ETHIOPATH_DB_PASS') !== false ? getenv('ETHIOPATH_DB_PASS') : '');
-define('DB_CHARSET', 'utf8mb4');
+if (!defined('APP_NAME')) define('APP_NAME', 'Ethiopath');
+if (!defined('APP_TAGLINE')) define('APP_TAGLINE', 'Ethiopian Job & Opportunity Platform');
+
+// Database credentials (XAMPP defaults; override in config.local.php or environment variables)
+if (!defined('DB_HOST')) define('DB_HOST', getenv('ETHIOPATH_DB_HOST') ?: '127.0.0.1');
+if (!defined('DB_PORT')) define('DB_PORT', getenv('ETHIOPATH_DB_PORT') ?: '3306');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('ETHIOPATH_DB_NAME') ?: 'ethiopath');
+if (!defined('DB_USER')) define('DB_USER', getenv('ETHIOPATH_DB_USER') ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('ETHIOPATH_DB_PASS') !== false ? getenv('ETHIOPATH_DB_PASS') : '');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Private file storage for job seeker CVs (never publicly served)
 define('CV_STORAGE_DIR', ROOT_PATH . '/storage/cvs');

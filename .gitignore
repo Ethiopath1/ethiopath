@@ -1,6 +1,7 @@
-# Ignore uploaded private CV PDFs, runtime lock files, and local env files
+# Ignore uploaded private CV PDFs, runtime lock files, and live server config
 storage/cvs/*.pdf
 storage/setup.lock
+config/config.local.php
 .env
 .DS_Store
 Thumbs.db

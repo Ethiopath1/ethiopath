@@ -39,24 +39,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$alreadyInitialized) {
     require_valid_csrf();
 
     try {
-        $serverPdo = get_server_pdo();
         $schemaSql = file_get_contents(__DIR__ . '/database/schema.sql');
         if ($schemaSql === false) {
             throw new RuntimeException('Could not read database/schema.sql.');
         }
 
-        // Execute schema statements one-by-one for full MySQL/MariaDB PDO compatibility
-        $cleanSchema = preg_replace('/^--.*$/m', '', $schemaSql);
-        foreach (array_filter(array_map('trim', explode(';', (string) $cleanSchema))) as $statement) {
-            $serverPdo->exec($statement);
+        // Connect to pre-created database if available (shared hosting like InfinityFree),
+        // otherwise create the database on local XAMPP first.
+        try {
+            $pdo = get_db();
+        } catch (Throwable $connectErr) {
+            $serverPdo = get_server_pdo();
+            $serverPdo->exec(
+                'CREATE DATABASE IF NOT EXISTS `' . str_replace('`', '', DB_NAME) . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+            );
+            $pdo = get_db();
         }
 
-        // Reconnect directly to ethiopath DB and seed categories
-        $pdo = get_db();
+        // Execute table statements inside the active DB (skipping CREATE DATABASE / USE for shared hosts)
+        $cleanSchema = preg_replace('/^--.*$/m', '', $schemaSql);
+        foreach (array_filter(array_map('trim', explode(';', (string) $cleanSchema))) as $statement) {
+            if (preg_match('/^(CREATE\s+DATABASE|USE)\b/i', $statement)) {
+                continue;
+            }
+            $pdo->exec($statement);
+        }
+
         $seedSql = file_get_contents(__DIR__ . '/database/seed.sql');
         if ($seedSql !== false) {
             $cleanSeed = preg_replace('/^--.*$/m', '', $seedSql);
             foreach (array_filter(array_map('trim', explode(';', (string) $cleanSeed))) as $statement) {
+                if (preg_match('/^(CREATE\s+DATABASE|USE)\b/i', $statement)) {
+                    continue;
+                }
                 $pdo->exec($statement);
             }
         }
