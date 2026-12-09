@@ -1,0 +1,5 @@
+.git
+storage/cvs/*.pdf
+storage/setup.lock
+.env
+README.md

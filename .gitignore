@@ -1,0 +1,6 @@
+# Ignore uploaded private CV PDFs, runtime lock files, and local env files
+storage/cvs/*.pdf
+storage/setup.lock
+.env
+.DS_Store
+Thumbs.db
